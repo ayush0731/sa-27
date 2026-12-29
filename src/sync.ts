@@ -94,35 +94,3 @@ export function countChanges(before: Trip, after: Trip): number {
     0,
   )
 }
-
-// ---- Share link. The trip sits after the #, which browsers never send to the server. ----
-
-const PREFIX = '#sync='
-
-const pipe = async (bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | DecompressionStream) =>
-  new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())
-
-export async function toLink(trip: Trip, pageUrl: string): Promise<string> {
-  const packed = await pipe(
-    new TextEncoder().encode(JSON.stringify(writeTrip(trip))),
-    new CompressionStream('deflate-raw'),
-  )
-  const b64 = btoa(Array.from(packed, (b) => String.fromCharCode(b)).join(''))
-  const url = new URL(pageUrl)
-  url.hash = PREFIX + b64.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
-  return url.href
-}
-
-export const isSyncHash = (hash: string) => hash.startsWith(PREFIX)
-
-export async function fromHash(hash: string): Promise<Trip> {
-  let raw: unknown
-  try {
-    const b64 = hash.slice(PREFIX.length).replaceAll('-', '+').replaceAll('_', '/')
-    const packed = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
-    raw = JSON.parse(new TextDecoder().decode(await pipe(packed, new DecompressionStream('deflate-raw'))))
-  } catch {
-    throw new Error('This link is cut off or damaged. Ask for a fresh one.')
-  }
-  return readTrip(raw)
-}

@@ -1,7 +1,7 @@
 import '@fontsource-variable/big-shoulders/wght.css'
 import '@fontsource-variable/instrument-sans/wght.css'
 import './styles.css'
-import { StrictMode, useEffect, useState, useSyncExternalStore } from 'react'
+import { StrictMode, useEffect, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Home } from './pages/Home'
 import { Itinerary } from './pages/Itinerary'
@@ -9,7 +9,8 @@ import { Money } from './pages/Money'
 import { Pending } from './pages/Pending'
 import { Setup } from './pages/Setup'
 import { useSaveFailed, useTrip } from './store'
-import { IncomingDialog, SyncDialog, useIncoming } from './Sync'
+import { useLive } from './live'
+import { CodeScreen, SaveStatus } from './Sync'
 import { Toast } from './ui'
 
 // Icon paths sit on a 24 by 24 grid.
@@ -31,24 +32,25 @@ function App() {
   const trip = useTrip()
   const saveFailed = useSaveFailed()
   const hash = useHash()
-  const [syncing, setSyncing] = useState(false)
-  const [incoming, setIncoming] = useIncoming()
+  const { state } = useLive()
   const { path, label, Page } = PAGES.find((p) => p.path === hash) ?? PAGES[0]!
   const ready = trip.people.a!.name !== '' && trip.people.b!.name !== ''
+  // Without a trip on this device, wait for the server before offering a new one.
+  const locked = state === 'locked' || (state === 'connecting' && !ready)
 
   useEffect(() => {
     document.title = `${label} | SA27`
     window.scrollTo(0, 0)
-  }, [label, ready])
+  }, [label, ready, locked])
 
   return (
     <>
       {saveFailed && (
         <p className="save-failed" role="alert">
-          This browser could not save your last change. Download a backup from Sync before closing this page.
+          This browser could not save your last change. Keep this page open until the top corner says Saved.
         </p>
       )}
-      {ready ? (
+      {locked ? <CodeScreen /> : ready ? (
         <>
           <header className="bar">
             <a className="brand" href="#/">SA27</a>
@@ -60,19 +62,11 @@ function App() {
                 </a>
               ))}
             </nav>
-            <button type="button" onClick={() => setSyncing(true)}>Sync</button>
+            <SaveStatus trip={trip} />
           </header>
           <main><Page trip={trip} /></main>
         </>
       ) : <Setup trip={trip} />}
-      {syncing && (
-        <SyncDialog
-          trip={trip}
-          onClose={() => setSyncing(false)}
-          onIncoming={(t) => { setSyncing(false); setIncoming(t) }}
-        />
-      )}
-      {incoming && <IncomingDialog incoming={incoming} onClose={() => setIncoming(null)} />}
       <Toast />
     </>
   )

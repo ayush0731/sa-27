@@ -3,7 +3,7 @@ import { daysUntil, departure, weekday } from './dates'
 import type { Entry, Trip } from './model'
 import { parseAmount, standing } from './money'
 import { INDIA_MATCHES, seed } from './seed'
-import { fromHash, merge, readTrip, toLink, writeTrip } from './sync'
+import { merge, readTrip, writeTrip } from './sync'
 
 const entry = (id: string, kind: Entry['kind'], amount: number, updatedAt = 1): Entry => ({
   id, kind, amount, updatedAt, person: 'a', note: '', date: '2027-01-01',
@@ -42,15 +42,12 @@ test('merge settles exact ties the same way on both phones', () => {
   expect(merge(x, y)).toEqual(merge(y, x))
 })
 
-test('a link carries the whole trip', async () => {
+test('saved data carries the whole trip', () => {
   const trip = withEntries({ ...entry('1', 'add', 100), note: 'पगार ₹ 🏏' })
-  const link = await toLink(trip, 'https://example.com/app/#/money')
-  expect(await fromHash(new URL(link).hash)).toEqual(trip)
+  expect(readTrip(JSON.parse(JSON.stringify(writeTrip(trip))))).toEqual(trip)
 })
 
-test('damaged links and bad records are refused', async () => {
-  const link = new URL(await toLink(withEntries(entry('1', 'add', 100)), 'https://example.com/'))
-  await expect(fromHash(link.hash.slice(0, -20))).rejects.toThrow(/damaged/)
+test('bad records are refused', () => {
   const bad = (e: object) => ({ ...writeTrip(seed()), entries: [{ ...entry('1', 'add', 1), ...e }] })
   for (const e of [{ amount: -5 }, { amount: '5' }, { person: 'c' }, { id: '__proto__' }, { date: '2027-99-01' }]) {
     expect(() => readTrip(bad(e))).toThrow()

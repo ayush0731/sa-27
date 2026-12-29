@@ -123,6 +123,12 @@ form { display: grid; gap: 14px; }
   background: linear-gradient(100deg, transparent 43%, #fff 43% 47%, transparent 47% 53%, #fff 53% 57%, transparent 57%), var(--ball);
 }
 
+/* Save status */
+.status::before { content: ''; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--gold); }
+.status[data-state='saved']::before { background: #45c777; }
+.status[data-state='offline']::before { background: var(--bad); }
+.code-form { display: grid; gap: 14px; }
+
 /* Ticket watch */
 .tickets { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 .tickets p { overflow-wrap: anywhere; }

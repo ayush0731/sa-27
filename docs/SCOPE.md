@@ -28,7 +28,7 @@ Get two people from India to South Africa for the 2027 Cricket World Cup on ₹1
 - India's five group matches, which can be added to the plan.
 
 **Sync and backup**
-- Share link that merges two phones, plus a backup file.
+- Every device with the trip code shares one trip and syncs automatically, plus a backup file.
 
 ## Money rules
 
@@ -53,11 +53,10 @@ The trip ends on 12 October, so the draft skips India's matches in Centurion (14
 
 ## Out of scope
 
-- Accounts, a server and live sync. Two phones update only when a link is opened.
+- User accounts. One shared trip code opens the board.
 - Bank connections, currency conversion and splitting shared bills.
 - Booking flights, stays or tickets.
 
 ## Worth adding later
 
 - Offline support, so the itinerary opens without data in South Africa.
-- A small hosted database, if sending links becomes a chore.

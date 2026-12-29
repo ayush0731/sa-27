@@ -2,7 +2,7 @@
 
 A two-person planner for the 2027 Cricket World Cup in South Africa. It tracks savings against a budget of ₹1,75,000 each, pending tasks and the day-by-day itinerary.
 
-There is no backend. Each browser keeps its own copy of the trip.
+The trip is one JSON document in a shared database, so every device shows the same board. Each device also keeps a copy, and changes made offline are sent later.
 
 ## Run it
 
@@ -13,17 +13,17 @@ npm run dev
 
 | Command | What it does |
 |---|---|
-| `npm test` | Tests money, merge, sync links and starter data |
+| `npm test` | Tests money, merge, ticket news and starter data |
 | `npm run build` | Type-checks, then builds to `dist/` |
 | `npm run preview` | Serves the build locally |
 
-`dist/` works on any static host, including a sub-path. Both people must open the app from the same hosted address, because a sync link points back to the address it was made on.
+`npm run dev` has no server, so it keeps changes in that browser only.
 
 ## On a phone
 
 The layout is built for phones first and widens for desktop. Once the app is hosted over HTTPS, open it on the phone and choose **Add to Home Screen** to run it full screen with its own icon. It still needs a connection to open.
 
-On iPhone, add it to the Home Screen before entering anything, because the Home Screen app keeps its own data, separate from Safari.
+On iPhone, the Home Screen app asks for the trip code again, because it keeps its own storage, separate from Safari.
 
 ## Ticket watch
 
@@ -40,13 +40,17 @@ Scheduled runs work only from the default branch and can start late. GitHub turn
 
 The repo must stay public, because the board reads the result from GitHub without signing in.
 
-## Sync
+## Shared trip
 
-Press **Sync**, send the link, and open it on the other phone. The app merges both copies and keeps the latest edit of each item. Changes travel one way per link, so send one back to finish a two-way sync.
+Host the app on Vercel, then set this up once:
 
-The link contains the whole trip, including savings. The data sits after the `#`, so the web host never receives it, but anyone with the link can read it.
+1. In the Vercel project, open **Storage**, create an **Upstash for Redis** database on the free plan and connect it to the project. Vercel adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` itself.
+2. In **Settings > Environment Variables**, add `TRIP_CODE` with a random value of at least 12 characters. `openssl rand -hex 8` makes one.
+3. Redeploy, open the app and enter the code. Each device asks for it once.
 
-Clearing browser data erases that browser's copy. Download a backup from the Sync window now and then.
+Anyone with the code can read and change the trip. To lock everyone out, change `TRIP_CODE` and redeploy.
+
+Changes are sent straight away, and open devices check for new ones every 15 seconds. The latest edit of each item wins. Tap the status in the top corner to download or restore a backup.
 
 ## Code map
 
@@ -55,7 +59,9 @@ Clearing browser data erases that browser's copy. Download a backup from the Syn
 | `src/model.ts` | Record types |
 | `src/seed.ts` | Starter costs, itinerary and India's fixtures |
 | `src/money.ts` | Balance rules and rupee parsing |
-| `src/sync.ts` | Validation, merge and share links |
+| `src/sync.ts` | Validation and merge |
+| `src/live.ts` | Automatic sync with the server |
+| `api/trip.js` | The server: checks the trip code and stores the trip |
 | `src/store.ts` | Saved state and every write |
 | `src/BigMatch.tsx` | Match posters, countdown and replays on the board |
 | `scripts/ticket-watch.mjs` | The ticket check that GitHub Actions runs |

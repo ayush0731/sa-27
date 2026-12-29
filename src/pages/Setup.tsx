@@ -66,7 +66,7 @@ export function Setup({ trip }: { trip: Trip }) {
       <h1>Two people. One World Cup. {inr(175_000)} each.</h1>
       <p>
         Track what you have saved, what is still pending, and where you will be each day in South Africa.
-        If your travel partner has already started, open their sync link instead.
+        You only do this once. Every device with the trip code sees the same board.
       </p>
       <PeopleForm trip={trip} first />
     </main>
