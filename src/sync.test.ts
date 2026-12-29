@@ -66,6 +66,6 @@ test('starter data agrees with the budget and the fixture list', () => {
     const m = INDIA_MATCHES.find((m) => m.date === s.date)!
     expect([s.title, s.place]).toEqual([`India v ${m.opponent}`, `${m.venue}, ${m.city}`])
   }
-  expect(departure(trip)).toBe('2027-10-05')
-  expect(daysUntil('2027-10-05', '2026-12-29')).toBe(280)
+  expect(departure(trip)).toBe('2027-10-02')
+  expect(daysUntil('2027-10-02', '2026-12-29')).toBe(277)
 })

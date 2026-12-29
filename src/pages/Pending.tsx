@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { daysUntil, shortDate } from '../dates'
 import { live, PERSON_IDS, type PersonId, type Task, type Trip } from '../model'
 import { newId, put } from '../store'
-import { Field, formValues, Modal, removeWithUndo } from '../ui'
+import { Field, formValues, Modal, Pair, removeWithUndo } from '../ui'
 
 const tasksOf = (trip: Trip, person: PersonId) =>
   live(trip.tasks)
@@ -39,15 +39,15 @@ export function Pending({ trip }: { trip: Trip }) {
         <Field label="Due"><input name="due" type="date" /></Field>
         <button className="primary">Add task</button>
       </form>
-      <div className="pair">
-        {PERSON_IDS.map((id) => {
+      <Pair trip={trip}>
+        {(id) => {
           const all = tasksOf(trip, id)
           const open = all.filter((t) => !t.done)
           const done = all.filter((t) => t.done)
           return (
             <section key={id} data-person={id} className="lane">
               <h2>{trip.people[id]!.name}: {open.length} pending</h2>
-              {open.length === 0 && <p className="empty">All done.</p>}
+              {open.length === 0 && <p className="empty">{done.length > 0 ? 'All done.' : 'No tasks yet.'}</p>}
               <ul className="rows">{open.map((t) => <TaskRow key={t.id} task={t} onEdit={setEditing} />)}</ul>
               {done.length > 0 && (
                 <details>
@@ -57,8 +57,8 @@ export function Pending({ trip }: { trip: Trip }) {
               )}
             </section>
           )
-        })}
-      </div>
+        }}
+      </Pair>
       {editing && <TaskForm trip={trip} task={editing} onClose={() => setEditing(null)} />}
     </>
   )

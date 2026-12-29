@@ -7,6 +7,8 @@ Get two people from India to South Africa for the 2027 Cricket World Cup on ₹1
 ## In scope
 
 **Board**
+- The latest ticket news, checked every 3 hours, with a phone notification when it changes. The app never buys tickets.
+- A poster for each India match in the plan, with a live countdown. Some have a short replay of a past match.
 - Days left until the first itinerary day.
 - Each person's total against their budget, the gap, and the monthly saving needed to close it.
 - Each person's next tasks, and the first itinerary stops.
@@ -45,10 +47,9 @@ Everything here can be edited in the app, except the fixture list in `src/seed.t
 | Ticket sales | ICC: Phase 1 ballot closed 21 November 2026. Phase 2 is due in early 2027, with no exact date yet |
 | ETA, about R500 | Travel agency sites, not an official page. Confirm at eta.dha.gov.za |
 | Cost plan | Rough estimates that add up to ₹1,75,000. Not quotes |
-| Itinerary, 5 to 15 October | A suggested draft covering Australia, Pakistan and Afghanistan. Depends on getting tickets |
-| Due dates | Suggestions |
+| Itinerary, 2 to 12 October | A suggested draft covering Australia and Pakistan. Depends on getting tickets |
 
-The draft skips India's matches in Bloemfontein (17 October) and Victoria Falls (24 October). Both add days and cost, and Victoria Falls is in Zimbabwe, which has its own entry rules.
+The trip ends on 12 October, so the draft skips India's matches in Centurion (14 October), Bloemfontein (17 October) and Victoria Falls (24 October). All three add days and cost, and Victoria Falls is in Zimbabwe, which has its own entry rules.
 
 ## Out of scope
 

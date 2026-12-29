@@ -3,7 +3,7 @@ import { shortDate, today } from '../dates'
 import { live, PERSON_IDS, type Cost, type EntryKind, type PersonId, type Trip } from '../model'
 import { inr, parseAmount, standing } from '../money'
 import { newId, put } from '../store'
-import { Field, formValues, Meter, Modal, removeWithUndo, toast } from '../ui'
+import { Field, formValues, Meter, Modal, Pair, removeWithUndo, toast } from '../ui'
 import { PeopleForm } from './Setup'
 
 const KINDS: { kind: EntryKind; label: string; action: string; past: string }[] = [
@@ -18,11 +18,11 @@ export function Money({ trip }: { trip: Trip }) {
     <>
       <header className="page-head">
         <h1>Money</h1>
-        <button type="button" onClick={() => setEditing(true)}>Edit names and budget</button>
+        <button type="button" onClick={() => setEditing(true)}>Names and budget</button>
       </header>
-      <div className="pair">
-        {PERSON_IDS.map((id) => <Wallet key={id} trip={trip} person={id} />)}
-      </div>
+      <Pair trip={trip}>
+        {(id) => <Wallet key={id} trip={trip} person={id} />}
+      </Pair>
       <CostPlan trip={trip} />
       {editing && (
         <Modal title="Names and budget" onClose={() => setEditing(false)}>
@@ -137,7 +137,7 @@ function CostPlan({ trip }: { trip: Trip }) {
       <header className="page-head">
         <div>
           <h2>Where the budget goes</h2>
-          <p className="hint">Cost per person. The starting figures are estimates, so replace them with real quotes.</p>
+          <p className="hint">Cost per person. The starting figures are estimates, so tap a cost to replace it with a real quote.</p>
         </div>
         <button type="button" onClick={() => setEditing('new')}>Add cost</button>
       </header>
@@ -147,22 +147,21 @@ function CostPlan({ trip }: { trip: Trip }) {
             <tr>
               <th scope="col">Cost</th><th scope="col">Planned</th>
               {PERSON_IDS.map((id) => <th scope="col" key={id}>{trip.people[id]!.name} paid</th>)}
-              <th scope="col"><span className="sr">Edit</span></th>
             </tr>
           </thead>
           <tbody>
             {costs.map((c) => (
               <tr key={c.id}>
-                <th scope="row">{c.label}</th><td>{inr(c.amount)}</td>
+                <th scope="row"><button type="button" className="cell-edit" aria-label={`Edit ${c.label}`} onClick={() => setEditing(c)}>{c.label}</button></th>
+                <td>{inr(c.amount)}</td>
                 {PERSON_IDS.map((id) => <td key={id} className={paid(id, c.id) > c.amount ? 'over' : ''}>{inr(paid(id, c.id))}</td>)}
-                <td><button type="button" className="quiet" aria-label={`Edit ${c.label}`} onClick={() => setEditing(c)}>Edit</button></td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr>
               <th scope="row">Total</th><td>{inr(planned)}</td>
-              {PERSON_IDS.map((id) => <td key={id}>{inr(paid(id))}</td>)}<td />
+              {PERSON_IDS.map((id) => <td key={id}>{inr(paid(id))}</td>)}
             </tr>
           </tfoot>
         </table>

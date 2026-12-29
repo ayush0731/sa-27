@@ -93,7 +93,7 @@ function StopForm({ stop, onClose }: { stop: Stop | null; onClose: () => void })
         <Field label="Title"><input name="title" required maxLength={200} defaultValue={stop?.title} /></Field>
         <Field label="Place"><input name="place" maxLength={200} defaultValue={stop?.place} /></Field>
         <div className="grid2">
-          <Field label="Date"><input name="date" type="date" required defaultValue={stop?.date ?? '2027-10-05'} /></Field>
+          <Field label="Date"><input name="date" type="date" required defaultValue={stop?.date ?? '2027-10-02'} /></Field>
           <Field label="Local time"><input name="time" type="time" defaultValue={stop?.time} /></Field>
         </div>
         <Field label="Type">

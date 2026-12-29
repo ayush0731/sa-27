@@ -3,7 +3,7 @@ import { today } from '../dates'
 import { PERSON_IDS, type PersonId, type Trip } from '../model'
 import { inr, parseAmount } from '../money'
 import { put } from '../store'
-import { Field, formValues } from '../ui'
+import { Field, formValues, Ground } from '../ui'
 
 /** First run asks for savings too. Later it only edits names and budgets. */
 export function PeopleForm({ trip, first, onDone }: { trip: Trip; first?: boolean; onDone?: () => void }) {
@@ -62,6 +62,7 @@ export function PeopleForm({ trip, first, onDone }: { trip: Trip; first?: boolea
 export function Setup({ trip }: { trip: Trip }) {
   return (
     <main className="setup">
+      <Ground />
       <h1>Two people. One World Cup. {inr(175_000)} each.</h1>
       <p>
         Track what you have saved, what is still pending, and where you will be each day in South Africa.

@@ -1,0 +1,40 @@
+name: Ticket watch
+on:
+  schedule:
+    - cron: '17 */3 * * *' # Off the hour, when GitHub is less busy.
+  workflow_dispatch:
+    inputs:
+      test_alert:
+        description: Send a test notification
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency: ticket-watch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check ticket news
+        env:
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TEST_ALERT: ${{ inputs.test_alert }}
+        run: |
+          if git fetch --depth 1 origin ticket-data; then git show FETCH_HEAD:tickets.json > "$RUNNER_TEMP/previous.json"; fi
+          node scripts/ticket-watch.mjs "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/tickets.json"
+      # A branch with a single commit, so checks never clutter main or redeploy the app.
+      - name: Publish the result
+        run: |
+          git switch --orphan publish
+          cp "$RUNNER_TEMP/tickets.json" tickets.json
+          echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
+          git add tickets.json vercel.json
+          git -c user.name=ticket-watch -c user.email=ticket-watch@users.noreply.github.com commit -m "Ticket news"
+          git push --force origin HEAD:ticket-data

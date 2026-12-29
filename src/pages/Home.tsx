@@ -1,7 +1,9 @@
 import { daysUntil, departure, shortDate, weekday } from '../dates'
 import { live, PERSON_IDS, type Trip } from '../model'
 import { inr, standing } from '../money'
-import { Meter, Plates } from '../ui'
+import { Ground, Meter, Plates, Pair } from '../ui'
+import { BigMatches } from '../BigMatch'
+import { TicketWatch } from '../TicketWatch'
 import { openTasks, TaskRow } from './Pending'
 
 export function Home({ trip }: { trip: Trip }) {
@@ -15,7 +17,11 @@ export function Home({ trip }: { trip: Trip }) {
 
   return (
     <>
+      <TicketWatch />
+      <BigMatches trip={trip} />
+
       <section className="board" aria-label="Savings scoreboard">
+        <Ground />
         <div className="board-top">
           <h1>South Africa 2027</h1>
           {days > 0 && (
@@ -52,8 +58,8 @@ export function Home({ trip }: { trip: Trip }) {
         })}
       </section>
 
-      <div className="pair">
-        {PERSON_IDS.map((id) => {
+      <Pair trip={trip}>
+        {(id) => {
           const open = openTasks(trip, id)
           return (
             <section key={id} data-person={id} className="lane">
@@ -62,8 +68,8 @@ export function Home({ trip }: { trip: Trip }) {
               {open.length > 4 && <a href="#/pending">See all {open.length}</a>}
             </section>
           )
-        })}
-      </div>
+        }}
+      </Pair>
 
       {nextStops.length > 0 && (
         <section className="lane">
